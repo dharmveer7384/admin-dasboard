@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 p-4 font-sans min-h-screen">
+  <!-- Admin Login -->
+  <div id="adminLogin" class="max-w-md mx-auto mt-10">
+    <div class="bg-white p-8 rounded-xl shadow">
+      <h2 class="text-2xl font-bold mb-6 text-center">Admin Login</h2>
+      <div id="adminLoginError" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 hidden">
+        Invalid admin credentials!
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 mb-2" for="adminUsername">Username</label>
+        <input id="adminUsername" class="w-full px-3 py-2 border rounded" type="text" placeholder="admin">
+      </div>
+      <div class="mb-6">
+        <label class="block text-gray-700 mb-2" for="adminPassword">Password</label>
+        <input id="adminPassword" class="w-full px-3 py-2 border rounded" type="password" placeholder="••••••••">
+      </div>
+      <button id="adminLoginButton" class="w-full bg-blue-500 text-white py-2 rounded mb-4">Login</button>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminDashboard" class="hidden">
+    <!-- Header -->
+    <div class="bg-white p-4 rounded-xl shadow mb-4 flex justify-between items-center">
+      <h2 class="text-xl font-bold">Admin Dashboard</h2>
+      <div class="flex items-center space-x-4">
+        <span id="onlineUsersCount" class="bg-green-100 text-green-800 px-3 py-1 rounded-full flex items-center">
+          <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+          <span id="onlineCount">0</span> Online
+        </span>
+        <button id="adminLogoutButton" class="border px-4 py-2 rounded">Logout</button>
+      </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notificationToast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg hidden flex items-center z-50">
+      <span id="notificationMessage">Notification sent successfully!</span>
+      <button id="closeNotification" class="ml-4">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+      <!-- Total Users -->
+      <div class="bg-white p-4 rounded-xl shadow">
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="text-gray-500">Total Users</p>
+            <h3 class="text-2xl font-bold" id="totalUsers">0</h3>
+          </div>
+          <div class="bg-blue-100 p-3 rounded-full">
+            <i class="fas fa-users text-blue-500"></i>
+          </div>
+        </div>
+      </div>
+      <!-- Total Deposits -->
+      <div class="bg-white p-4 rounded-xl shadow">
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="text-gray-500">Total Deposits</p>
+            <h3 class="text-2xl font-bold" id="totalDeposits">₹0</h3>
+          </div>
+          <div class="bg-green-100 p-3 rounded-full">
+            <i class="fas fa-money-bill-wave text-green-500"></i>
+          </div>
+        </div>
+      </div>
+      <!-- Total Withdrawals -->
+      <div class="bg-white p-4 rounded-xl shadow">
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="text-gray-500">Total Withdrawals</p>
+            <h3 class="text-2xl font-bold" id="totalWithdrawals">₹0</h3>
+          </div>
+          <div class="bg-red-100 p-3 rounded-full">
+            <i class="fas fa-wallet text-red-500"></i>
+          </div>
+        </div>
+      </div>
+      <!-- Total Investments -->
+      <div class="bg-white p-4 rounded-xl shadow">
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="text-gray-500">Total Investments</p>
+            <h3 class="text-2xl font-bold" id="totalInvestments">₹0</h3>
+          </div>
+          <div class="bg-purple-100 p-3 rounded-full">
+            <i class="fas fa-chart-line text-purple-500"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <!-- Pending Deposits -->
+      <div class="bg-white p-4 rounded-xl shadow">
+        <h2 class="text-xl font-bold mb-3 flex items-center">
+          <i class="fas fa-clock text-yellow-500 mr-2"></i>
+          Pending Deposit Approvals (<span id="pendingDepositsCount">0</span>)
+        </h2>
+        <div id="pendingDepositsList" class="space-y-3">
+          <p class="text-gray-500 text-center py-4">No pending deposits</p>
+        </div>
+      </div>
+      <!-- Pending Withdrawals -->
+      <div class="bg-white p-4 rounded-xl shadow">
+        <h2 class="text-xl font-bold mb-3 flex items-center">
+          <i class="fas fa-clock text-yellow-500 mr-2"></i>
+          Pending Withdrawal Requests (<span id="pendingWithdrawalsCount">0</span>)
+        </h2>
+        <div id="pendingWithdrawalsList" class="space-y-3">
+          <p class="text-gray-500 text-center py-4">No pending withdrawals</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Users -->
+    <div class="bg-white p-4 rounded-xl shadow mb-4">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-xl font-bold flex items-center">
+          <i class="fas fa-users text-blue-500 mr-2"></i>
+          All Users (<span id="usersCount">0</span>)
+        </h2>
+        <div class="flex space-x-2">
+          <input type="text" id="userSearch" placeholder="Search users..." class="border px-3 py-1 rounded">
+          <button id="refreshUsers" class="bg-blue-100 text-blue-500 p-2 rounded">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full bg-white">
+          <thead>
+            <tr class="border-b">
+              <th class="py-2 px-4 text-left">ID</th>
+              <th class="py-2 px-4 text-left">User</th>
+              <th class="py-2 px-4 text-left">Email</th>
+              <th class="py-2 px-4 text-left">Mobile</th>
+              <th class="py-2 px-4 text-left">Online</th>
+              <th class="py-2 px-4 text-left">Balance</th>
+              <th class="py-2 px-4 text-left">Deposits</th>
+              <th class="py-2 px-4 text-left">Withdrawals</th>
+              <th class="py-2 px-4 text-left">Invested</th>
+              <th class="py-2 px-4 text-left">Referrals</th>
+              <th class="py-2 px-4 text-left">Status</th>
+              <th class="py-2 px-4 text-left">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <tr>
+              <td colspan="12" class="text-center py-4 text-gray-500">Loading users...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex justify-between items-center mt-4">
+        <div class="text-sm text-gray-500" id="usersPaginationInfo">
+          Showing 0 to 0 of 0 entries
+        </div>
+        <div class="flex space-x-2" id="usersPagination">
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="bg-white p-4 rounded-xl shadow">
+      <h2 class="text-xl font-bold mb-3 flex items-center">
+        <i class="fas fa-exchange-alt text-purple-500 mr-2"></i>
+        Recent Transactions
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-full bg-white">
+          <thead>
+            <tr class="border-b">
+              <th class="py-2 px-4 text-left">ID</th>
+              <th class="py-2 px-4 text-left">User</th>
+              <th class="py-2 px-4 text-left">Type</th>
+              <th class="py-2 px-4 text-left">Amount</th>
+              <th class="py-2 px-4 text-left">Method</th>
+              <th class="py-2 px-4 text-left">Status</th>
+              <th class="py-2 px-4 text-left">Date</th>
+              <th class="py-2 px-4 text-left">UTR</th>
+              <th class="py-2 px-4 text-left">Screenshot</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsTableBody">
+            <tr>
+              <td colspan="9" class="text-center py-4 text-gray-500">Loading transactions...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction Detail Modal -->
+  <div id="transactionDetailModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-6 rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold">Transaction Details</h3>
+        <button id="closeTransactionModal" class="text-gray-500 hover:text-gray-700">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div id="transactionDetailContent" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    // ------- REAL DATA HANDLING with localStorage -------
+    const ADMIN_USERNAME = "OurBro9984";
+    const ADMIN_PASSWORD = "Rajabro@&99846";
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem("flipkart_users") || "[]");
+    }
+    function setUsers(users) {
+      localStorage.setItem("flipkart_users", JSON.stringify(users));
+    }
+    function getDeposits() {
+      return JSON.parse(localStorage.getItem("flipkart_pending_deposits") || "[]");
+    }
+    function setDeposits(deps) {
+      localStorage.setItem("flipkart_pending_deposits", JSON.stringify(deps));
+    }
+    function getWithdrawals() {
+      return JSON.parse(localStorage.getItem("flipkart_pending_withdrawals") || "[]");
+    }
+    function setWithdrawals(wds) {
+      localStorage.setItem("flipkart_pending_withdrawals", JSON.stringify(wds));
+    }
+    function getTransactions() {
+      return JSON.parse(localStorage.getItem("flipkart_transactions") || "[]");
+    }
+    function setTransactions(txs) {
+      localStorage.setItem("flipkart_transactions", JSON.stringify(txs));
+    }
+    function fakeDelay(cb) { setTimeout(cb, 300); }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('adminLoginButton').addEventListener('click', function() {
+        const username = document.getElementById('adminUsername').value;
+        const password = document.getElementById('adminPassword').value;
+        if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+          document.getElementById('adminLogin').classList.add('hidden');
+          document.getElementById('adminDashboard').classList.remove('hidden');
+          document.getElementById('adminLoginError').classList.add('hidden');
+          populateDashboard();
+        } else {
+          document.getElementById('adminLoginError').classList.remove('hidden');
+        }
+      });
+      document.getElementById('adminLogoutButton').addEventListener('click', function() {
+        document.getElementById('adminDashboard').classList.add('hidden');
+        document.getElementById('adminLogin').classList.remove('hidden');
+        document.getElementById('adminPassword').value = '';
+      });
+
+      function populateDashboard() {
+        const users = getUsers();
+        const deposits = getDeposits();
+        const withdrawals = getWithdrawals();
+        const transactions = getTransactions();
+
+        document.getElementById('totalUsers').textContent = users.length;
+        document.getElementById('usersCount').textContent = users.length;
+        document.getElementById('onlineCount').textContent = users.filter(u=>u.online).length;
+
+        const totalDepositsInr = deposits.filter(d=>d.status==="approved").reduce((a,d)=>a+Number(d.amount),0) +
+                                 transactions.filter(t=>t.type==="deposit" && t.status==="approved").reduce((a,t)=>a+Number(t.amount),0);
+        const totalWithdrawalsInr = withdrawals.filter(w=>w.status==="approved").reduce((a,w)=>a+Number(w.amount),0) +
+                                    transactions.filter(t=>t.type==="withdrawal" && t.status==="approved").reduce((a,t)=>a+Number(t.amount),0);
+        const totalInvestments = users.reduce((a,u)=>a+Number(u.invested||0),0);
+
+        document.getElementById('totalDeposits').textContent = `₹${totalDepositsInr}`;
+        document.getElementById('totalWithdrawals').textContent = `₹${totalWithdrawalsInr}`;
+        document.getElementById('totalInvestments').textContent = `₹${totalInvestments}`;
+
+        // Pending Deposits
+        const pendingDeposits = deposits.filter(d=>d.status==="pending");
+        document.getElementById('pendingDepositsCount').textContent = pendingDeposits.length;
+        const pendingDepositsList = document.getElementById('pendingDepositsList');
+        pendingDepositsList.innerHTML = '';
+        if (pendingDeposits.length === 0) {
+          pendingDepositsList.innerHTML = '<p class="text-gray-500 text-center py-4">No pending deposits</p>';
+        } else {
+          pendingDeposits.forEach(d => {
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between bg-yellow-50 rounded p-3';
+            div.innerHTML = `
+              <div>
+                <div class="font-bold text-yellow-700">₹${d.amount} (${d.username || d.email || d.userId})</div>
+                <div class="text-xs text-gray-600">${d.time || ""} <br>UTR: <span class="font-mono">${d.utr||""}</span></div>
+                <div class="text-xs text-gray-600 mt-1">Screenshot: <a href="${d.screenshot_url||'#'}" target="_blank" class="underline text-blue-700">${d.screenshot||'View'}</a></div>
+              </div>
+              <div class="flex flex-col gap-2">
+                <button class="bg-green-500 text-white px-2 py-1 rounded approve-deposit" data-id="${d.id}">Approve</button>
+                <button class="bg-red-500 text-white px-2 py-1 rounded reject-deposit" data-id="${d.id}">Reject</button>
+              </div>
+            `;
+            pendingDepositsList.appendChild(div);
+          });
+        }
+        pendingDepositsList.querySelectorAll(".approve-deposit").forEach(btn => {
+          btn.onclick = function() {
+            const id = this.getAttribute("data-id");
+            let arr = getDeposits();
+            let idx = arr.findIndex(d=>d.id==id);
+            if(idx!==-1) arr[idx].status="approved";
+            setDeposits(arr);
+            // Also update user's balance and add deposit amount
+            let dep = arr[idx];
+            let users = getUsers();
+            let uidx = users.findIndex(u=>u.email==dep.userId);
+            if(uidx!==-1) {
+              users[uidx].balance = (users[uidx].balance||0) + Number(dep.amount);
+              users[uidx].deposits = (users[uidx].deposits||0) + Number(dep.amount);
+              users[uidx].hasDeposited = true;
+              // Referral bonus: only first deposit
+              if(users[uidx].referralBy && !users[uidx].referralEarned) {
+                let ridx = users.findIndex(u=>u.username==users[uidx].referralBy);
+                if(ridx!==-1) {
+                  users[ridx].balance = (users[ridx].balance||0) + 20 + Math.floor(dep.amount*0.4);
+                  users[ridx].referralEarned = (users[ridx].referralEarned||0) + 20 + Math.floor(dep.amount*0.4);
+                }
+                users[uidx].referralEarned = 1; // just a flag, not amount
+              }
+            }
+            setUsers(users);
+            populateDashboard();
+          };
+        });
+        pendingDepositsList.querySelectorAll(".reject-deposit").forEach(btn => {
+          btn.onclick = function() {
+            const id = this.getAttribute("data-id");
+            let arr = getDeposits();
+            let idx = arr.findIndex(d=>d.id==id);
+            if(idx!==-1) arr[idx].status="rejected";
+            setDeposits(arr);
+            populateDashboard();
+          };
+        });
+
+        // Pending Withdrawals
+        const pendingWithdrawals = withdrawals.filter(w=>w.status==="pending");
+        document.getElementById('pendingWithdrawalsCount').textContent = pendingWithdrawals.length;
+        const pendingWithdrawalsList = document.getElementById('pendingWithdrawalsList');
+        pendingWithdrawalsList.innerHTML = '';
+        if (pendingWithdrawals.length === 0) {
+          pendingWithdrawalsList.innerHTML = '<p class="text-gray-500 text-center py-4">No pending withdrawals</p>';
+        } else {
+          pendingWithdrawals.forEach(w => {
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between bg-yellow-50 rounded p-3';
+            div.innerHTML = `
+              <div>
+                <div class="font-bold text-yellow-700">₹${w.amount} (${w.username || w.email || w.userId})</div>
+                <div class="text-xs text-gray-600">${w.time || ""}</div>
+                ${w.method==="bank"?`<div class="text-xs text-gray-600">A/C: ${w.accountNumber||""}, IFSC: ${w.ifscCode||""}, Name: ${w.accountName||""}</div>`:w.method==="upi"?`<div class="text-xs text-gray-600">UPI: ${w.upiId||""}</div>`:""}
+              </div>
+              <div class="flex flex-col gap-2">
+                <button class="bg-green-500 text-white px-2 py-1 rounded approve-withdrawal" data-id="${w.id}">Approve</button>
+                <button class="bg-red-500 text-white px-2 py-1 rounded reject-withdrawal" data-id="${w.id}">Reject</button>
+              </div>
+            `;
+            pendingWithdrawalsList.appendChild(div);
+          });
+        }
+        pendingWithdrawalsList.querySelectorAll(".approve-withdrawal").forEach(btn => {
+          btn.onclick = function() {
+            const id = this.getAttribute("data-id");
+            let arr = getWithdrawals();
+            let idx = arr.findIndex(w=>w.id==id);
+            if(idx!==-1) arr[idx].status="approved";
+            setWithdrawals(arr);
+            // Also deduct balance
+            let wd = arr[idx];
+            let users = getUsers();
+            let uidx = users.findIndex(u=>u.email==wd.userId);
+            if(uidx!==-1) {
+              users[uidx].balance = (users[uidx].balance||0) - Number(wd.amount);
+              users[uidx].withdrawals = (users[uidx].withdrawals||0) + Number(wd.amount);
+            }
+            setUsers(users);
+            populateDashboard();
+          };
+        });
+        pendingWithdrawalsList.querySelectorAll(".reject-withdrawal").forEach(btn => {
+          btn.onclick = function() {
+            const id = this.getAttribute("data-id");
+            let arr = getWithdrawals();
+            let idx = arr.findIndex(w=>w.id==id);
+            if(idx!==-1) arr[idx].status="rejected";
+            setWithdrawals(arr);
+            populateDashboard();
+          };
+        });
+
+        // Users Table
+        const usersTableBody = document.getElementById('usersTableBody');
+        usersTableBody.innerHTML = '';
+        users.forEach((user,idx) => {
+          const row = document.createElement('tr');
+          row.className = 'border-b hover:bg-gray-50';
+          row.innerHTML = `
+            <td class="py-3 px-4">${user.id||idx+1}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center space-x-2">
+                <img src="${user.profileImage || 'https://via.placeholder.com/32'}" alt="${user.username}" class="w-8 h-8 rounded-full">
+                <span>${user.username||user.email||user.mobile}</span>
+              </div>
+            </td>
+            <td class="py-3 px-4">${user.email||""}</td>
+            <td class="py-3 px-4">${user.mobile||""}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-1 rounded-full text-xs ${user.online ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">
+                ${user.online?'Online':'Offline'}
+              </span>
+            </td>
+            <td class="py-3 px-4">₹${user.balance||0}</td>
+            <td class="py-3 px-4">₹${user.deposits||0}</td>
+            <td class="py-3 px-4">₹${user.withdrawals||0}</td>
+            <td class="py-3 px-4">₹${user.invested||0}</td>
+            <td class="py-3 px-4">${(user.referrals||[]).length}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-1 rounded-full text-xs ${user.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                ${user.status||'active'}
+              </span>
+            </td>
+            <td class="py-3 px-4">
+              <button class="text-blue-500 hover:text-blue-700 view-user" data-id="${user.id||idx+1}">
+                <i class="fas fa-eye"></i>
+              </button>
+            </td>
+          `;
+          usersTableBody.appendChild(row);
+        });
+
+        // Recent Transactions Table
+        const transactionsTableBody = document.getElementById('transactionsTableBody');
+        transactionsTableBody.innerHTML = '';
+        let allTxs = [...getDeposits(), ...getWithdrawals(), ...getTransactions()].sort((a,b)=> (b.time||"") > (a.time||"") ? 1 : -1);
+        if(allTxs.length === 0) {
+          transactionsTableBody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-gray-500">No transactions yet.</td></tr>`;
+        } else {
+          allTxs.slice(0,20).forEach((t,idx) => {
+            const row = document.createElement('tr');
+            row.className = 'border-b hover:bg-gray-50';
+            row.innerHTML = `
+              <td class="py-3 px-4">${t.id||idx+1}</td>
+              <td class="py-3 px-4">${t.username||t.email||t.userId||'-'}</td>
+              <td class="py-3 px-4 capitalize">${t.type||'-'}</td>
+              <td class="py-3 px-4">₹${t.amount||'-'}</td>
+              <td class="py-3 px-4">${t.method||'-'}</td>
+              <td class="py-3 px-4">
+                <span class="px-2 py-1 rounded-full text-xs ${
+                  t.status === 'pending'
+                    ? 'bg-yellow-100 text-yellow-800'
+                    : t.status === 'approved'
+                    ? 'bg-green-100 text-green-800'
+                    : 'bg-red-100 text-red-800'
+                }">${t.status||'-'}</span>
+              </td>
+              <td class="py-3 px-4">${t.time||'-'}</td>
+              <td class="py-3 px-4">${t.utr||'-'}</td>
+              <td class="py-3 px-4">
+                ${(t.screenshot_url)
+                  ? `<a href="${t.screenshot_url}" target="_blank" class="underline text-blue-700">${t.screenshot||'View'}</a>`
+                  : (t.screenshot? t.screenshot : '-')}
+              </td>
+            `;
+            transactionsTableBody.appendChild(row);
+          });
+        }
+        document.getElementById('usersPaginationInfo').textContent = `Showing 1 to ${users.length} of ${users.length} entries`;
+      }
+
+      // Refresh data
+      document.getElementById('refreshUsers').onclick = function(){
+        populateDashboard();
+      }
+      setInterval(populateDashboard, 2000);
+      populateDashboard();
+
+      // Transaction modal (not needed for approve/reject since in-place)
+      document.getElementById('closeTransactionModal').onclick = function() {
+        document.getElementById('transactionDetailModal').classList.add('hidden');
+      };
+    });
+  </script>
+</body>
+
+</html>
